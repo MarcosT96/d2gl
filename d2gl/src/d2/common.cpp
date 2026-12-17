@@ -54,6 +54,17 @@ int* mouse_y_menu = (int*)getProc((DLL_D2WIN), (0x618A4), (0x5E238), (0xC8C60), 
 uint8_t* cursor_state1 = (uint8_t*)getProc((DLL_D2CLIENT), (0x12B158), (0x121AD4), (0x10A44C), (0x11B454), (0x101674), (0x11B864), (0x11C98C), (0x3A6AF0));
 uint8_t* cursor_state2 = (uint8_t*)getProc((DLL_D2CLIENT), (0x12B148), (0x121AC4), (0x10A43C), (0x11B444), (0x101664), (0x11B854), (0x11C97C), (0x3A6ADC));
 uint8_t* cursor_state3 = (uint8_t*)getProc((DLL_D2CLIENT), (0x11FBB4), (0x1158EC), (0x11BA3C), (0x11BBD8), (0x11B9F8), (0x11BC34), (0x11CB24), (0x3BCBF0));
+// LATAM: ShopCursorType has no 1.14d address yet. 0x7BCBF0 on 1.14d is
+// g_nCurrentInventoryPage (0..12), not the shop cursor: reading it turned the
+// HD cursor into Buy/Sell/Repair on inventory pages 2..4. Leave it unset until
+// the real 1.14d global is derived.
+static struct CursorState3Fix {
+	CursorState3Fix()
+	{
+		if (helpers::getVersion() == Version::V_114d)
+			cursor_state3 = nullptr;
+	}
+} g_cursorState3Fix;
 int* shake_x = (int*)getProc((DLL_D2CLIENT), (0x119B0C), (0x10F8C8), (0x11C204), (0x11BAFC), (0x11B9B4), (0x11BF00), (0x11CA6C), (0x3B9538));
 int* shake_y = (int*)getProc((DLL_D2CLIENT), (0x116454), (0x10C20C), (0x10027C), (0xFD944), (0xFD114), (0x10B9DC), (0xFC3DC), (0x3B8D20));
 

@@ -709,6 +709,7 @@ void Context::onStageChange()
 		case DrawStage::CursorItem:
 			flushVertices();
 			setVertexFlagW(10);
+			m_draw_hd_cursor = false;
 			break;
 		case DrawStage::Cursor:
 #ifdef _HDTEXT
@@ -717,7 +718,11 @@ void Context::onStageChange()
 			flushVertices();
 			setVertexFlagW(10);
 			appendDelayedObjects();
-			modules::HDCursor::Instance().draw();
+			// Drawn in presentFrame(): the cursor object must be appended to the
+			// module pass after every other overlay (item labels, notifications,
+			// delayed tooltips). Pushing it here put it under anything emitted
+			// after the cursor stage, e.g. with BH's Always Show Items and HD text.
+			m_draw_hd_cursor = true;
 			break;
 	}
 }
@@ -742,6 +747,7 @@ void Context::beginFrame()
 	m_vertices_mod.ptr = m_vertices_mod.data[m_frame_index].data();
 
 	m_delay_push = false;
+	m_draw_hd_cursor = false;
 	m_vertices_late.count = 0;
 	m_vertices_late.ptr = m_vertices_late.data[0].data();
 
@@ -769,6 +775,11 @@ void Context::presentFrame()
 	m_command_buffer[m_frame_index].pushCommand(CommandType::Submit);
 
 	modules::HDText::Instance().update();
+
+	if (m_draw_hd_cursor) {
+		modules::HDCursor::Instance().draw();
+		m_draw_hd_cursor = false;
+	}
 
 	if (m_vertices_mod.count) {
 		m_command_buffer[m_frame_index].m_vertex_mod_count = m_vertices_mod.count;
@@ -878,8 +889,10 @@ void Context::pushObject(const std::unique_ptr<Object>& object)
 
 void Context::appendDelayedObjects()
 {
-	if (m_vertices_late.count == 0)
+	if (m_vertices_late.count == 0) {
+		m_delay_push = false;
 		return;
+	}
 
 	memcpy(m_vertices_mod.ptr, m_vertices_late.data[0].data(), m_vertices_late.count * sizeof(VertexMod));
 

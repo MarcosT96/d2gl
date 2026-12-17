@@ -73,11 +73,13 @@ void HDCursor::draw()
 	};
 	// clang-format on
 
-	static CursorType cur_cursor = CursorType::None;
+	static CursorType cur_cursor = CursorType::Hand;
 	cur_cursor = getCursorType();
 
+	// The engine's cursor state can briefly report an unknown pair (0x0302 after
+	// a click/menu toggle). Never leave the cursor undrawn: fall back to the hand.
 	if (cur_cursor == CursorType::None)
-		return;
+		cur_cursor = CursorType::Hand;
 
 	if (cur_cursor >= CursorType::Hand) {
 		if (cur_cursor == CursorType::Idle) {
@@ -117,10 +119,12 @@ CursorType HDCursor::getCursorType()
 	static uint16_t prev_state = m_cursor_state;
 	m_cursor_state = (*d2::cursor_state1 << 8) | *d2::cursor_state2;
 
-	switch (*d2::cursor_state3) {
-		case 2: return CursorType::Buy;
-		case 3: return CursorType::Sell;
-		case 4: return CursorType::Repair;
+	if (d2::cursor_state3) {
+		switch (*d2::cursor_state3) {
+			case 2: return CursorType::Buy;
+			case 3: return CursorType::Sell;
+			case 4: return CursorType::Repair;
+		}
 	}
 
 	CursorType cursor_type = CursorType::Hand;

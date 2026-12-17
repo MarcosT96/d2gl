@@ -120,6 +120,7 @@ class Context {
 	uint32_t m_frame_index = 0;
 
 	bool m_delay_push = false;
+	bool m_draw_hd_cursor = false;
 	Vertices<Vertex, MAX_VERTICES, MAX_FRAME_LATENCY> m_vertices;
 	Vertices<VertexMod, MAX_VERTICES_MOD, MAX_FRAME_LATENCY> m_vertices_mod;
 	Vertices<VertexMod, MAX_VERTICES_MOD, 1> m_vertices_late;

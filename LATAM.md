@@ -44,6 +44,15 @@ Changes (branch `latam/1.14d`):
    Signatures were read from the call sites inside `glslang.lib` (`__stdcall`,
    three 4-byte arguments, result in EAX).
 
+6. `d2gl/src/graphic/context.cpp/.h`, `modules/hd_cursor.cpp`, `d2/common.cpp`
+   — the HD cursor is now appended to the module pass in `presentFrame()`, after
+   every other overlay (HD item labels, notifications, delayed tooltips), so it
+   stays on top even when BH's `Always Show Items` forces `DRAW_AltItems` every
+   frame with HD text. `CursorType::None` falls back to the hand instead of
+   skipping the draw. The 1.14d `cursor_state3` pointer is left unset: upstream's
+   `0x7BCBF0` is `g_nCurrentInventoryPage`, not `ShopCursorType`, and made the
+   cursor turn into Buy/Sell/Repair on inventory pages 2..4.
+
 Build: Visual Studio 2019 toolset (`PlatformToolset=v142`), `Release|Win32`,
 project `glide3x`. The upstream release was built with v143 (linker 14.38).
 
